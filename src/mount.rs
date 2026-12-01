@@ -163,6 +163,13 @@ pub(crate) fn begin_project_with_prescan(
         }
         mounting.phase(engine, &format!("mount {}", tree.file.display()));
     }
+    if let Some(place) = &spec.place {
+        if let Err(error) = project::load_place(engine, std::path::Path::new(place)) {
+            project::end_root_listings(engine);
+            return Err(error);
+        }
+        mounting.phase(engine, &format!("place {place}"));
+    }
     prescan.mount_data(engine, &place_roots);
     project::end_root_listings(engine);
     mounting.phase(engine, "data roots");

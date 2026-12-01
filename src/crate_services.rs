@@ -105,6 +105,7 @@ pub mod project {
         }
     }
     pub use crate::project::in_services::Prescan;
+    pub use crate::project::in_services::load_place;
     pub use crate::project::in_services::materialize_deep;
     pub use crate::project::in_services::mount_at;
     pub use crate::project::in_services::mount_at_with_node;

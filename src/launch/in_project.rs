@@ -46,6 +46,8 @@ pub struct Args {
     pub rojo: Option<String>,
     /// `--rojo-at Service/Name`: where a `--rojo` tree that is not a DataModel mounts
     pub rojo_at: Option<String>,
+    /// `--place-file <file.rbxl|.rbxlx|.rbx>`: a place file loaded as the run's place.
+    pub place_file: Option<String>,
     /// `--client-profile <preset|file.json|{json}>`, repeatable: the client profile's layers, later over earlier
     /// (`client_profile`)
     pub client_profiles: Vec<String>,
@@ -119,6 +121,7 @@ impl Args {
             "--instance" => self.mounts.push(project::Mount::parse(&need()?, true)?),
             "--rojo" => self.rojo = Some(need()?),
             "--rojo-at" => self.rojo_at = Some(need()?),
+            "--place-file" => self.place_file = Some(need()?),
             "--client-profile" => self.client_profiles.push(need()?),
             _ => return Ok(None),
         }

@@ -604,6 +604,7 @@ pub mod project {
     pub use r_engine_engine::project::plan::materialize_region;
     #[doc(hidden)] pub use r_engine_kinds::project::in_kinds::SPARE_ROOT_LISTINGS;
     pub use r_engine_services::project::in_services::Prescan;
+    pub use r_engine_services::project::in_services::load_place;
     pub use r_engine_services::project::in_services::materialize_deep;
     pub use r_engine_services::project::in_services::mount_at;
     #[doc(hidden)] pub use r_engine_services::project::in_services::mount_at_with_node;

@@ -292,6 +292,7 @@ pub mod project {
     pub use r_engine_engine::project::plan::materialize_lazy;
     pub use r_engine_services::project::in_services::Prescan;
     pub(crate) use r_engine_services::project::in_services::migrate_place_lighting;
+    pub use r_engine_services::project::in_services::load_place;
     pub use r_engine_services::project::in_services::mount_at;
 }
 pub use r_engine_vm::reflection;

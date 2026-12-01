@@ -18,6 +18,7 @@ fn the_switch_of_the_tests_is_on() {
 pub use r_engine::*;
 pub(crate) mod fetches_tests;
 pub(crate) mod loading_tests;
+pub(crate) mod place_file_tests;
 pub(crate) mod rojo_tests;
 pub use r_engine_test_help::{test_harness, test_script, test_temp};
 pub mod gui {

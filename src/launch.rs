@@ -5,6 +5,7 @@
 //!   [--roots "<dir>;<dir>"] [--project <dir>] [--place <place name>]
 //!   [--mount Service/Name=<dir|file>]... [--instance Service/Name=<ClassName>]...
 //!   [--rojo <file.project.json> [--rojo-at Service/Name]]
+//!   [--place-file <file.rbxl|.rbxlx|.rbx>]
 //!   [--snapshot <place.rbxl|.rbxlx|Service.rbxm|.rbxmx|.rbx>]... [--snapshot-dir <dir>] [--no-snapshots] [--viewport WxH]
 //!   [--scale S] [--camera WxH] [--rotation-clipping enabled|disabled] [--mode edit|play] [--physics on|off] [--unemulated report|error]
 //!   [--run-context client|server|loopback] [--client-profile <preset|file.json|{json}>]... [--player Name]
@@ -66,6 +67,8 @@ pub struct Prepared {
     pub mounts: Vec<project::Mount>,
     /// `--rojo`'s project tree, mounted where the roots would mount ([`crate::startup::mount::ProjectSpec::rojo`])
     pub rojo: Option<crate::startup::rojo::Tree>,
+    /// `--place-file`, absolute ([`crate::startup::mount::ProjectSpec::place`])
+    pub place_file: Option<String>,
 }
 
 impl Prepared {
@@ -87,6 +90,15 @@ pub fn prepare(args: &Args, default_repo: &Path) -> Result<Prepared, String> {
     if args.rojo.is_some() && !args.roots.is_empty() {
         return Err("--rojo and --roots both name the project's sources: pass one (a Rojo project file maps every folder it mounts)".into());
     }
+    if args.place_file.is_some() && (args.rojo.is_some() || !args.roots.is_empty()) {
+        return Err("--place-file is the whole place: pass it without --rojo or --roots (build a project into a place file first: rojo build <project> -o <file.rbxl>)".into());
+    }
+    let place_file = args.place_file.as_deref().map(absolute);
+    if let Some(file) = &place_file
+        && !Path::new(file).is_file()
+    {
+        return Err(format!("--place-file {file}: no such file"));
+    }
     // The Rojo project file's tree, read here (a run prepared ahead notes the files read from here on: record/prepare.rs)
     let rojo = args.rojo.as_deref().map(|file| crate::startup::rojo::Tree::read(Path::new(file), args.rojo_at.as_deref())).transpose()?;
     // Studio snapshots: the ones named (--snapshot-dir / --snapshot)
@@ -97,6 +109,7 @@ pub fn prepare(args: &Args, default_repo: &Path) -> Result<Prepared, String> {
     let roots: Vec<String> = args.roots.iter().map(|r| absolute(r)).collect();
     let project_dir = project_dir
         .or_else(|| rojo.as_ref().map(|tree| PathBuf::from(tree.folder())))
+        .or_else(|| place_file.as_deref().and_then(|file| Path::new(file).parent()).map(Path::to_path_buf))
         .or_else(|| roots.first().and_then(|root| Path::new(root).parent()).map(Path::to_path_buf))
         .or_else(|| std::env::current_dir().ok());
     // (a Rojo project's folder stands for the place's root where a place is looked up)
@@ -185,7 +198,7 @@ pub fn prepare(args: &Args, default_repo: &Path) -> Result<Prepared, String> {
             _ => mount.clone(),
         })
         .collect();
-    Ok(Prepared { options, roots, snapshot_dir, mounts, rojo })
+    Ok(Prepared { options, roots, snapshot_dir, mounts, rojo, place_file })
 }
 
 /// The flags that write a field of the client profile, and the field: `--player` and the rest are shorthands for it.
