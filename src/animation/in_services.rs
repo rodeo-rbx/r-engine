@@ -393,12 +393,23 @@ fn load_track(
     if uri.is_empty() {
         return Err(Flow::Error(ScriptError::plain(crate::behaviors::content_id::EMPTY_FOR_LOAD)));
     }
-    if !registered {
-        crate::behaviors::content_id::animation(&uri).map_err(|problem| Flow::Error(ScriptError::plain(problem)))?;
-    }
+    // An Animator outside the DataModel reads no id: one no client can read ("SoundId", "4848") gives it a track of no length
+    // that plays, with no warning, and still plays once the Animator is moved in; inside the DataModel (under any service) the
+    // same id raises (measured, Studio 0.748, a playing client and a server alike, 2026-12-01: an Animator with no parent, or
+    // under a Humanoid or an AnimationController in a parentless model or one taken out of the Workspace)
+    let unread_outside = if !registered && let Err(problem) = crate::behaviors::content_id::animation(&uri) {
+        if placement(&engine.state.borrow(), &engine.reflection, names, animator) != Placement::Outside {
+            return Err(Flow::Error(ScriptError::plain(problem)));
+        }
+        true
+    } else {
+        false
+    };
     let mut wait = Wait::None;
     let mut live_built: Option<Arc<clip::Clip>> = None;
-    let clip = if let Some(copy) = live {
+    let clip = if unread_outside {
+        None
+    } else if let Some(copy) = live {
         follow(engine, shared);
         match shared.borrow().live_cached(copy) {
             Some(cached) => Some(cached),
